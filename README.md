@@ -16,6 +16,30 @@
 - 💾 Сохранение истории чата
 - 🧠 Сворачиваемые размышления моделей
 
+---
+
+## 🛠 Для Льва — состояние и команды (11.12.2026, Devin)
+
+**Production LIVE:** версия `0659a8ca-ba28-4584-9f02-91cb436d4577` → https://ai.dessyatykh.workers.dev ✅
+
+### Что было сделано 11.12.2026
+- Восстановлен `src/index.ts` — файл был случайно затёрт содержимым package.json, любой деплой падал бы.
+- Починены тесты: `npm test` → **10/10** (rate limit + валидация). Добавлен `vitest.config.ts`.
+- Включены Workers Logs (`observability.logs.enabled: true` в `wrangler.jsonc`).
+- Удалён мусор: `*.bak` ×5, `test_*.html` ×3, `chat_history.json`, stray-директория.
+- Найдена причина «несостоявшихся» деплоев: **GitHub Actions аккаунта `agapelev` заблокирован биллингом** (~с 12.10.2026) — все jobs падают за ~3 секунды без раннера. Лечится в https://github.com/settings/billing.
+- Добавлен `npm run deploy:direct` — прямой деплой в обход Actions (через OAuth-токен cf CLI → `wrangler deploy`). Проверен в проде.
+- Workers Builds (как у journal-of-thoughts) оценён и **отклонён**: repo-grants не управляются через cf CLI, нужна настройка в дашборде Cloudflare.
+
+### 📋 Порядок команд (канон до разблокировки GitHub)
+```bash
+npm test && npm run check                                    # проверки
+git add -A && git commit -m "feat: …" && git push origin main
+npm run deploy:direct                                        # ОБЯЗАТЕЛЬНО — push сам не деплоит
+```
+
+После разблокировки billing `deploy.yml` снова задеплоит по push — шаг `deploy:direct` станет запасным.
+
 <!-- dash-content-start -->
 
 ## ✨ Ключевые возможности

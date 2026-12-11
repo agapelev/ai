@@ -54,6 +54,31 @@
 
 ---
 
+## ⏸ ТОЧКА ОСТАНОВА — 11.12.2026 (коммиты `9195cf4`, `2e25070`, Devin)
+
+**Статус:** Production LIVE — версия `0659a8ca-ba28-4584-9f02-91cb436d4577`, https://ai.dessyatykh.workers.dev → HTTP 200.
+
+### Что сделано в сессии 11.12.2026:
+- Восстановлен `src/index.ts` (был затёрт package.json — деплой бы падал).
+- Починены и переписаны тесты: `npm test` → 10/10. Создан `vitest.config.ts`.
+- Включена observability в `wrangler.jsonc`; удалён мусор (`*.bak`, `test_*.html`, `chat_history.json`).
+- **Диагностировано:** GitHub Actions аккаунта `agapelev` заблокирован биллингом (~с 12.10.2026) — все jobs падают без раннера. Деплой через push НЕ работает.
+- **Создан `npm run deploy:direct`** (`scripts/deploy-direct.sh`): cf OAuth-токен → `CLOUDFLARE_API_TOKEN` → `wrangler deploy`. Проверен в проде.
+- Workers Builds оценён и отклонён (нет CLI-доступа к repo grants — нужна dashboard-настройка).
+
+### 📋 Канонический порядок команд до разблокировки GitHub:
+```bash
+npm test && npm run check
+git add -A && git commit -m "feat: …" && git push origin main
+npm run deploy:direct    # ОБЯЗАТЕЛЬНО — push сам не деплоит
+```
+
+### Для следующей сессии:
+- Лев: github.com/settings/billing → разблокировать аккаунт. После этого `deploy.yml` заработает сам.
+- Опционально `wrangler login` — тогда `npm run deploy` тоже будет работать.
+
+---
+
 ## ⏸ ТОЧКА ОСТАНОВА — 14.10.2026 (коммит `7923c62`)
 
 **Статус:** Production задеплоен (версия `5bd07f99-ea1a-498d-9a59-9b0b4dbb1562`). Telegram бот работает в боевом режиме.
@@ -112,11 +137,13 @@ npx wrangler deploy
 ## 🚀 Протокол Деплоя и Git
 
 > [!CAUTION]
-> **GitHub Actions НЕ РАБОТАЕТ** для аккаунта `dessyatykh@gmail.com`.
-> Деплой только напрямую через wrangler:
+> **GitHub Actions НЕ РАБОТАЕТ** для аккаунта `agapelev` — billing lock с ~12.10.2026.
+> Канонический деплой (актуально 11.12.2026):
 > ```bash
-> CLOUDFLARE_API_TOKEN=cfat_... npx wrangler deploy
+> npm run deploy:direct   # scripts/deploy-direct.sh → cf OAuth token → wrangler deploy
 > ```
+> Полный порядок: `npm test && npm run check` → `git add -A && git commit -m "…" && git push origin main` → `npm run deploy:direct`.
+> После разблокировки billing в github.com/settings/billing шаг `deploy:direct` станет необязательным.
 > Git push через токен (без изменения `.github/workflows/`):
 > ```bash
 > git push https://agapelev:<TOKEN>@github.com/agapelev/ai.git main

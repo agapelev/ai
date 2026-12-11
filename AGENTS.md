@@ -13,10 +13,37 @@
 - **Workers Builds оценён и ОТКЛОНЁН (11.12):** `cf builds workers get ai|journal` → 404, repo-connection/grant для GitHub не перечисляется через cf CLI, `config-autofill` → 404. Миграция требует dashboard OAuth (GitHub App grant) — не безболезненно через CLI. Если понадобится — настраивается в дашборде Workers → Settings → Build.
 - Разделы ниже частично устарели (описание «8 архивных файлов», React+Mantine «в dev») — см. эту актуализацию как источник правды.
 
+## ⏸ ТОЧКА ОСТАНОВА — 11.12.2026 (коммиты `9195cf4`, `2e25070`)
+
+**Статус:** Production LIVE — версия `0659a8ca-ba28-4584-9f02-91cb436d4577` на 100% трафика, https://ai.dessyatykh.workers.dev → HTTP 200.
+
+### Что сделано в сессии 11.12.2026 (Devin):
+- **Критический фикс:** `src/index.ts` был затёрт содержимым package.json (незакоммичено) — восстановлен из HEAD; любой push-деплой падал бы.
+- **Тесты починены:** `checkRateLimit`/`validateRequest` экспортированы; `test/index.test.ts` переписан (был `await` в sync-колбэках, битый импорт); создан `vitest.config.ts` (корень vite = `public` ломал discovery). `npm test` → 10/10 ✅
+- **Observability:** `wrangler.jsonc` → `observability.logs.enabled: true`.
+- **Мусор удалён:** `*.bak` ×5, `test_*.html` ×3, `chat_history.json`, stray-директория `.commitlintrc.json `.
+- **AGENTS.md:** добавлена актуализация + эта точка останова.
+- **Деплой-диагностика:** GitHub Actions НЕ деплоит с ~12.10 — аккаунт `agapelev` заблокирован биллингом («account is locked due to a billing issue», jobs падают за 3с без раннера). Разблокировка: github.com/settings/billing — действие Льва.
+- **`npm run deploy:direct`:** `scripts/deploy-direct.sh` — прямой деплой через cf OAuth-токен → `wrangler deploy`. Проверен дважды (версии `961e3baa`, `0659a8ca`).
+- **Workers Builds оценён и ОТКЛОНЁН:** repo-connection/grants не управляются через cf CLI (404 на `builds workers get`, `config-autofill`); нужна dashboard-настройка.
+
+### 📋 Порядок команд (канон до разблокировки GitHub):
+```bash
+npm test && npm run check          # проверки
+git add -A && git commit -m "feat: …" && git push origin main
+npm run deploy:direct              # ОБЯЗАТЕЛЬНО — Actions не деплоит
+```
+После разблокировки billing: `deploy.yml` снова деплоит по push, `deploy:direct` остаётся запасным путём.
+
+### Для следующей сессии:
+- Лев разблокирует GitHub billing → проверить, что push-деплой снова работает (или продолжать `deploy:direct`).
+- Опционально: `wrangler login` один раз — тогда `npm run deploy` тоже будет работать локально без cf-скрипта.
+- Хвосты: `grammy`/`dotenv` в deps не используются; `vite build` → `dist/` никуда не деплоится (можно убрать из CI); commitlint падает по той же billing-причине; `.husky/commit-msg` не executable.
+
 ## 🚀 Production
 - **URL:** https://ai.dessyatykh.workers.dev
-- **Deploy:** Автоматически через GitHub Actions после `git push origin main`
-- **CI/CD:** `.github/workflows/deploy.yml` + smoke test
+- **Deploy:** `npm run deploy:direct` (GitHub Actions заблокирован биллингом ~с 12.10.2026)
+- **CI/CD:** `.github/workflows/deploy.yml` + smoke test (пока не работает — billing lock)
 
 ---
 
@@ -151,13 +178,14 @@ vite.config.ts:5: line 5: Unexpected "react" import
 git add .
 git commit -m "feat: description"  # conventional commits
 
-# 2. Запушить в main (автоматический деплой через GitHub Actions)
+# 2. Запушить в main
+#    ⚠️ С 12.10.2026 Actions заблокирован биллингом аккаунта — push НЕ деплоит!
 git push origin main
 
-# 3. CI/CD автоматически:
-#    - Запускает npm ci
-#    - Деплоит через wrangler deploy
-#    - Выполняет smoke test (HTTP 200 check)
+# 3. Прямой деплой (обязателен, пока GitHub Actions не разблокирован)
+npm run deploy:direct   # scripts/deploy-direct.sh → cf OAuth token → wrangler deploy
+
+# Когда billing разблокируют — шаг 3 не нужен: deploy.yml задеплоит сам.
 ```
 
 ### ❌ НЕ делать:
@@ -435,8 +463,8 @@ npm run lint:commits    # Conventional commit check
 | **Rate limit** | 10 requests/minute per IP |
 | **Max history** | 50 messages per chat (15 в контексте) |
 | **Max message length** | 10 000 символов |
-| **Последний коммит** | `7923c62` от 14.10.2026 |
-| **Последняя версия CF** | `5bd07f99-ea1a-498d-9a59-9b0b4dbb1562` |
+| **Последний коммит** | `2e25070` от 11.12.2026 |
+| **Последняя версия CF** | `0659a8ca-ba28-4584-9f02-91cb436d4577` |
 
 ---
 

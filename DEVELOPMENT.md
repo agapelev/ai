@@ -1,8 +1,33 @@
 # 🚀 Разработка Shekinah Mission AI Chat
 
-**Последнее обновление:** 27 июня 2026
+**Последнее обновление:** 11 декабря 2026 (Devin)
 
-**Состояние проекта:** В активной разработке ✅
+**Состояние проекта:** Production LIVE ✅ — https://ai.dessyatykh.workers.dev (версия `0659a8ca`)
+
+---
+
+## 🚀 Деплой и команды (актуально 11.12.2026)
+
+> ⚠️ **GitHub Actions заблокирован биллингом аккаунта `agapelev`** (~с 12.10.2026): jobs падают за ~3с без раннера («account is locked due to a billing issue»). `git push` НЕ деплоит. Разблокировка — github.com/settings/billing (действие Льва).
+
+**Канонический порядок до разблокировки:**
+```bash
+npm test && npm run check                                    # проверки (10 тестов + tsc + dry-run)
+git add -A && git commit -m "feat: …" && git push origin main
+npm run deploy:direct                                        # ОБЯЗАТЕЛЬНО — прямой деплой
+```
+
+- `npm run deploy:direct` → `scripts/deploy-direct.sh`: берёт OAuth-токен cf CLI (`~/.config/cloudflare/config/default.json`, авто-refresh) как `CLOUDFLARE_API_TOKEN` → `wrangler deploy`. Не затирает заданный токен (CI-безопасно).
+- После разблокировки billing `deploy.yml` снова деплоит по push — `deploy:direct` остаётся запасным путём.
+- Workers Builds оценён и отклонён 11.12 (repo grants недоступны через cf CLI — нужна dashboard-настройка).
+
+**Полезное:**
+```bash
+npm test             # vitest — rate limit + валидация (vitest.config.ts)
+npm run dev          # wrangler dev → localhost:8787
+npm run check        # tsc --noEmit + wrangler deploy --dry-run
+cf workers deployments list --worker ai   # история деплоев через cf CLI
+```
 
 ---
 
