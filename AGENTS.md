@@ -7,7 +7,10 @@
 - **Тесты:** `vitest.config.ts` (отдельный от vite.config, т.к. `root: 'public'` ломал discovery). `npm test` — 10 тестов rate limit + валидации, все зелёные. `checkRateLimit`/`validateRequest` экспортируются из `src/index.ts`.
 - **Observability:** `wrangler.jsonc` → `observability.logs.enabled: true` (включено 11.12).
 - **Удалён мусор:** `*.bak` (package/vite/wrangler/src), `test_*.html`, `chat_history.json`, stray-директория `.commitlintrc.json `.
-- **wrangler vs cf:** канон — `wrangler` (4.21.2, `wrangler.jsonc`, CI через `npm run deploy`). `cf` 1.0 (`~/.local/bin/cf`) — только для API-операций (workers list, kv, observability tail). `cf migrate`/`cf dev`/`cf deploy` не применимы — нет `cloudflare.config.ts`.
+- **wrangler vs cf:** канон — `wrangler` (4.21.2, `wrangler.jsonc`). `cf` 1.0 (`~/.local/bin/cf`) — для API-операций (workers list, kv, deployments list, observability tail). `cf migrate`/`cf dev`/`cf deploy` не применимы — нет `cloudflare.config.ts`.
+- **⚠️ GitHub Actions ЗАБЛОКИРОВАН биллингом аккаунта agapelev (~с 12.10.2026):** все jobs падают за ~3с без раннера («account is locked due to a billing issue»). `deploy.yml` не работает, пока Лев не разблокирует GitHub → Settings → Billing.
+- **Прямой деплой (обход Actions):** `npm run deploy:direct` → `scripts/deploy-direct.sh` — берёт OAuth-токен cf CLI как `CLOUDFLARE_API_TOKEN` и делает `wrangler deploy`. Проверено 11.12.2026 (version `0659a8ca`). Не затирает уже заданный `CLOUDFLARE_API_TOKEN`.
+- **Workers Builds оценён и ОТКЛОНЁН (11.12):** `cf builds workers get ai|journal` → 404, repo-connection/grant для GitHub не перечисляется через cf CLI, `config-autofill` → 404. Миграция требует dashboard OAuth (GitHub App grant) — не безболезненно через CLI. Если понадобится — настраивается в дашборде Workers → Settings → Build.
 - Разделы ниже частично устарели (описание «8 архивных файлов», React+Mantine «в dev») — см. эту актуализацию как источник правды.
 
 ## 🚀 Production

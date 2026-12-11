@@ -50,6 +50,7 @@
     "check": "tsc --noEmit && wrangler deploy --dry-run",
     "build": "vite build",
     "deploy": "wrangler deploy",
+    "deploy:direct": "bash scripts/deploy-direct.sh",
     "dev": "wrangler dev",
     "start": "wrangler dev",
     "test": "vitest",
