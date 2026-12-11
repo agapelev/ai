@@ -1,5 +1,15 @@
 # Project: Mission Shekinah AI
 
+## ⚠️ Актуализация 11.12.2026 (Devin)
+
+- **Реальный entrypoint:** `src/index.ts` — один файл ~536 строк (не 642). `wrangler.jsonc` → `main: "src/index.ts"`, assets из `./public`, bindings: `AI`, `ASSETS`, `RATE_LIMIT_KV`. Никаких `index-*.ts` экспериментальных файлов в `src/` больше нет — удалены.
+- **Vite НЕ участвует в деплое:** `npm run build` пишет в `dist/`, но wrangler отдаёт `public/` напрямую. Сборка — опциональный шаг CI, не pipeline деплоя.
+- **Тесты:** `vitest.config.ts` (отдельный от vite.config, т.к. `root: 'public'` ломал discovery). `npm test` — 10 тестов rate limit + валидации, все зелёные. `checkRateLimit`/`validateRequest` экспортируются из `src/index.ts`.
+- **Observability:** `wrangler.jsonc` → `observability.logs.enabled: true` (включено 11.12).
+- **Удалён мусор:** `*.bak` (package/vite/wrangler/src), `test_*.html`, `chat_history.json`, stray-директория `.commitlintrc.json `.
+- **wrangler vs cf:** канон — `wrangler` (4.21.2, `wrangler.jsonc`, CI через `npm run deploy`). `cf` 1.0 (`~/.local/bin/cf`) — только для API-операций (workers list, kv, observability tail). `cf migrate`/`cf dev`/`cf deploy` не применимы — нет `cloudflare.config.ts`.
+- Разделы ниже частично устарели (описание «8 архивных файлов», React+Mantine «в dev») — см. эту актуализацию как источник правды.
+
 ## 🚀 Production
 - **URL:** https://ai.dessyatykh.workers.dev
 - **Deploy:** Автоматически через GitHub Actions после `git push origin main`

@@ -13,7 +13,7 @@ function getClientIP(request: Request): string {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
-async function checkRateLimit(env: Env, ip: string): Promise<{ allowed: boolean; resetTime?: number }> {
+export async function checkRateLimit(env: Env, ip: string): Promise<{ allowed: boolean; resetTime?: number }> {
   if (!env.RATE_LIMIT_KV) return { allowed: true };
   const key = `rate_limit:${ip}`;
   const now = Math.floor(Date.now() / 1000);
@@ -35,7 +35,7 @@ async function checkRateLimit(env: Env, ip: string): Promise<{ allowed: boolean;
   } catch { return { allowed: true }; }
 }
 
-function validateRequest(requestData: any): { valid: boolean; error?: string } {
+export function validateRequest(requestData: any): { valid: boolean; error?: string } {
   if (!requestData.messages || !Array.isArray(requestData.messages))
     return { valid: false, error: "Отсутствуют сообщения или неверный формат" };
   if (requestData.messages.length > MAX_MESSAGES_IN_HISTORY)

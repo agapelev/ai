@@ -8,11 +8,4 @@ export default defineConfig({
     emptyOutDir: true,
     minify: 'esbuild',
   },
-
-  test: {
-    globals: true,
-    environment: 'miniflare',
-    include: ['test/**/*.test.ts'],
-    setupFiles: ['./test/setup.ts'],
-  },
 });
